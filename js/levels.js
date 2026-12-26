@@ -1,27 +1,36 @@
-import { LEVELS } from "./consts";
-
-let levelIdx_ = 0;
-
-const levels = {
-  setIndexToZero() {
-    levelIdx_ = 0;
+// Layers bottom to top, rows back to front. 1 = solid. Positions are [x, y, z].
+export const stages = [
+  {
+    start: [1, 0, 2],
+    goal: [0, 1, 0],
+    layers: [
+      ["111", "101", "100"],
+      ["001", "000", "000"],
+      ["000", "000", "000"],
+    ],
   },
-  incrementIndex() {
-    ++levelIdx_;
+  {
+    start: [1, 0, 2],
+    goal: [2, 2, 2],
+    layers: [
+      ["111", "100", "101"],
+      ["000", "110", "111"],
+      ["011", "010", "000"],
+    ],
   },
-  decrementIndex() {
-    --levelIdx_;
+  {
+    start: [2, 0, 4],
+    goal: [3, 3, 2],
+    layers: [
+      ["01000", "00010", "01110", "00010", "11011"],
+      ["11111", "11111", "10001", "01101", "01001"],
+      ["11101", "10001", "10111", "11111", "11111"],
+      ["00001", "01111", "00100", "00001", "01111"],
+      ["11111", "11111", "11110", "11110", "11000"],
+    ],
   },
-  getLevel() {
-    return LEVELS[levelIdx_];
-  },
-  getIndex() {
-    return levelIdx_;
-  },
-  getLength() {
-    return LEVELS.length;
-  },
-};
-
-Object.freeze(levels);
-export { levels };
+].map(({ start, goal, layers }) => ({
+  start,
+  goal,
+  grid: layers.map((layer) => layer.map((row) => Array.from(row, Number))),
+}));

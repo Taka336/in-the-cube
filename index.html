@@ -1,13 +1,136 @@
-<!DOCTYPE html>
-<html lang="en">
+<!doctype html>
+<html lang="ja">
   <head>
-    <meta charset="UTF-8" />
-    <link rel="icon" type="image/svg+xml" href="favicon.svg" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Vite App</title>
+    <meta charset="utf-8" />
+    <meta
+      name="viewport"
+      content="width=device-width,initial-scale=1,viewport-fit=cover"
+    />
+    <meta name="theme-color" content="#090e20" />
+    <title>IN THE CUBE | 立体迷路</title>
+    <link rel="icon" href="./favicon.svg" />
+    <link rel="stylesheet" href="./style.css" />
   </head>
   <body>
-    <div id="app"></div>
-    <script type="module" src="/main.js"></script>
+    <svg class="symbols" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+      <symbol id="cube" viewBox="0 0 32 32">
+        <path
+          d="m16 2 13 7v14l-13 7-13-7V9zM3 9l13 7 13-7M16 16v14M10 6l13 7v7M9 13v6l7 4"
+        />
+      </symbol>
+      <symbol id="help" viewBox="0 0 24 24">
+        <circle cx="12" cy="12" r="9" />
+        <path d="M9 9a3 3 0 1 1 4 2.8q-1 .5-1 2M12 17h.01" />
+      </symbol>
+      <symbol id="reset" viewBox="0 0 24 24">
+        <path d="M3 4v6h6M3 10a9 9 0 1 1 2 8" />
+      </symbol>
+      <symbol id="menu" viewBox="0 0 24 24">
+        <path d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z" />
+      </symbol>
+      <symbol id="back" viewBox="0 0 24 24">
+        <path d="m9 4-6 6 6 6M3 10h11a6 6 0 0 1 6 6v3" />
+      </symbol>
+      <symbol id="view" viewBox="0 0 24 24">
+        <path d="M4 9V4h5m6 0h5v5m0 6v5h-5m-6 0H4v-5" />
+        <circle cx="12" cy="12" r="3" />
+      </symbol>
+      <symbol id="flag" viewBox="0 0 24 24">
+        <path
+          d="M5 21V4m0 1c6-5 9 4 15-1v10c-6 5-9-4-15 1"
+          fill="currentColor"
+        />
+      </symbol>
+      <symbol id="up" viewBox="0 0 24 24">
+        <path d="M12 20V4m-7 7 7-7 7 7" />
+      </symbol>
+      <symbol id="orbit" viewBox="0 0 24 24">
+        <path
+          d="m15 15-3 3 3 3m-3-3c6 0 10-3 10-6S18 6 12 6 2 9 2 12q0 3 5 4.5"
+        />
+      </symbol>
+    </svg>
+    <main>
+      <header>
+        <h1>
+          <svg><use href="#cube" /></svg>IN THE CUBE
+        </h1>
+        <button id="retry" aria-label="最初から" title="最初から (R)">
+          <svg><use href="#reset" /></svg>
+        </button>
+        <button id="instructions" aria-label="遊び方">
+          <svg><use href="#help" /></svg>
+        </button>
+      </header>
+      <div class="hud">
+        <button id="stages">
+          <svg><use href="#menu" /></svg> STAGE <b id="number">01</b>
+        </button>
+        <div class="moves">MOVES <b id="count">00</b></div>
+      </div>
+      <div id="board">
+        <canvas aria-label="立体迷路。ドラッグして視点を回転"></canvas>
+        <div id="notice" role="status"></div>
+      </div>
+      <div class="info">
+        <span class="player"><i></i>あなた <b id="floor"></b></span>
+        <span class="goal"
+          ><svg><use href="#flag" /></svg>ゴール <b id="target"></b
+        ></span>
+      </div>
+      <div class="controls">
+        <button id="undo" class="utility">
+          <svg><use href="#back" /></svg>一手戻す
+        </button>
+        <div id="pad" aria-label="移動">
+          <button data-dir="0" aria-label="奥">
+            <svg><use href="#up" /></svg>
+          </button>
+          <button data-dir="3" aria-label="左">
+            <svg><use href="#up" /></svg>
+          </button>
+          <button data-dir="2" aria-label="手前">
+            <svg><use href="#up" /></svg>
+          </button>
+          <button data-dir="1" aria-label="右">
+            <svg><use href="#up" /></svg>
+          </button>
+        </div>
+        <button id="home" class="utility">
+          <svg><use href="#view" /></svg>視点リセット
+        </button>
+      </div>
+      <footer>
+        <svg><use href="#orbit" /></svg>ドラッグで回転
+        <span></span> 矢印で旗を目指そう
+      </footer>
+    </main>
+    <dialog id="panel" aria-labelledby="heading">
+      <button id="close" aria-label="閉じる">×</button>
+      <div class="eyebrow" id="tag"></div>
+      <h2 id="heading"></h2>
+      <section id="guide" hidden>
+        <p>白いロボットを動かし、黄色い旗があるマスに止まるとクリアです。</p>
+        <p>
+          キューブをドラッグして見回せます。手前の壁は透けて、旗とロボットが見えます。
+        </p>
+        <p>
+          ↑
+          は今の視点から奥に進みます。明るい矢印が移動できる方向です。1段は自動で登り、足元が空いていると着地まで落ちます。
+        </p>
+        <p>
+          キーボードでは矢印で移動、Q・Eで回転、Zで一手戻す、Rでやり直し、Escでステージ一覧を開けます。
+        </p>
+        <button class="primary" id="play">ゲームに戻る</button>
+      </section>
+      <section id="list" hidden></section>
+      <section id="result" hidden>
+        <p id="score"></p>
+        <button class="primary" id="next"></button>
+        <button id="again">もう一度遊ぶ</button>
+        <button id="choose">ステージ一覧</button>
+      </section>
+    </dialog>
+    <script type="module" src="./main.js"></script>
   </body>
 </html>
