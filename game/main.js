@@ -22,11 +22,34 @@ try {
   throw error;
 }
 
+// Original navigation order, with depth increasing from front to back.
+function updateMap() {
+  const map = $("#map");
+  const n = game.stage.grid.length;
+  const coordinates = ([x, y, z]) => [y, n - 1 - z, x];
+  const here = coordinates(game.position);
+  const goal = coordinates(game.stage.goal);
+  const axes = ["高さ", "奥行", "左右"];
+  map.style.gridTemplateColumns = `auto repeat(${n}, 1fr)`;
+  map.replaceChildren();
+  const descriptions = axes.map((axis, i) => {
+    const label = document.createElement("span");
+    label.textContent = axis;
+    map.append(label);
+    for (let j = 0; j < n; j++) {
+      const cell = document.createElement("div");
+      if (j === here[i]) cell.classList.add("here");
+      if (j === goal[i]) cell.innerHTML = '<svg><use href="#flag" /></svg>';
+      map.append(cell);
+    }
+    return `${axis}は現在地${here[i] + 1}、旗${goal[i] + 1}`;
+  });
+  map.setAttribute("aria-label", descriptions.join("。"));
+}
+
 function update() {
   $("#number").textContent = digits(game.index + 1);
   $("#count").textContent = digits(game.history.length);
-  $("#floor").textContent = game.position[1] + 1 + "F";
-  $("#target").textContent = game.stage.goal[1] + 1 + "F";
   $("#undo").disabled = !game.history.length || game.won;
   for (const button of arrows) {
     const dir = directionAt(Number(button.dataset.dir), yaw);
@@ -41,6 +64,7 @@ function start(index) {
   moving = false;
   $("#notice").textContent = "";
   game.start(index);
+  updateMap();
   view.load(game.stage);
 }
 
@@ -118,6 +142,7 @@ function move(input) {
     return;
   }
   moving = true;
+  updateMap();
   update();
   view.move(path, () => {
     moving = false;
@@ -128,6 +153,7 @@ function move(input) {
 function undo() {
   if (moving || game.won) return;
   game.undo();
+  updateMap();
   view.place(game.position);
   update();
 }

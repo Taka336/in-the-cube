@@ -203,8 +203,7 @@ export function createView(canvas, onRotate) {
   const rim = new T.DirectionalLight(0x77cdff, 1.55);
   rim.position.set(2, 2, -6);
   scene.add(key, rim);
-  let n, player, goal, center, blocks, yaw, pitch, animation;
-  const ray = new T.Ray();
+  let n, player, goal, center, yaw, pitch, animation;
   const up = v(0, 1, 0);
   const offset = (p) => v(...p).subScalar(center);
 
@@ -214,16 +213,6 @@ export function createView(canvas, onRotate) {
     camera.lookAt(0, 0, 0);
     player.quaternion.setFromAxisAngle(up, yaw);
     goal.quaternion.copy(player.quaternion);
-    // Look through intervening walls without removing the floor under either piece.
-    ray.direction.copy(direction);
-    for (const block of blocks) {
-      const inWay = [player, goal].some((piece) => {
-        ray.origin.copy(piece.position);
-        return ray.intersectsBox(block.bounds);
-      });
-      block.mesh.material = inWay ? block.ghost : block.solid;
-      block.outline.material.opacity = inWay ? 0.19 : 0.45;
-    }
     renderer.render(scene, camera);
   }
 
@@ -258,7 +247,6 @@ export function createView(canvas, onRotate) {
     dispose(world);
     n = stage.grid.length;
     center = (n - 1) / 2;
-    blocks = [];
     boundary(world, n);
     const tile = box(0.965, 0.965, 0.965, 0.055);
     // Darker lower edges give each cell depth without a shadow-map pass.
@@ -269,12 +257,6 @@ export function createView(canvas, onRotate) {
     }
     tile.setAttribute("color", new T.Float32BufferAttribute(shades, 3));
     const edges = new T.EdgesGeometry(new T.BoxGeometry(0.916, 0.916, 0.916));
-    const ghost = new T.MeshBasicMaterial({
-      color: 0x8badff,
-      opacity: 0.085,
-      transparent: true,
-      depthWrite: false,
-    });
     const solids = [0x6a93ff, 0x847bea, 0x708dfa, 0x856bea, 0x7297e9].map(
       (color) =>
         new T.MeshStandardMaterial({
@@ -296,15 +278,9 @@ export function createView(canvas, onRotate) {
             y - center,
             z - center,
           );
-          const outline = wire(mesh, edges, 0xb4ccff, 0.42);
-          const bounds = new T.Box3().setFromCenterAndSize(
-            mesh.position,
-            v(1.34, 1.34, 1.34),
-          );
-          blocks.push({ mesh, outline, bounds, solid, ghost });
+          wire(mesh, edges, 0xb4ccff, 0.45);
         }
-    // Include shared materials in disposal even when every block is solid.
-    world.userData.materials = [ghost, ...solids];
+    world.userData.materials = solids;
     player = robot(world);
     goal = flag(world);
     player.position.copy(offset(stage.start));

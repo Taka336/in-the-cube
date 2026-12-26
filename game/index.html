@@ -44,11 +44,6 @@
       <symbol id="up" viewBox="0 0 24 24">
         <path d="M12 20V4m-7 7 7-7 7 7" />
       </symbol>
-      <symbol id="orbit" viewBox="0 0 24 24">
-        <path
-          d="m15 15-3 3 3 3m-3-3c6 0 10-3 10-6S18 6 12 6 2 9 2 12q0 3 5 4.5"
-        />
-      </symbol>
     </svg>
     <main>
       <header>
@@ -72,12 +67,7 @@
         <canvas aria-label="立体迷路。ドラッグして視点を回転"></canvas>
         <div id="notice" role="status"></div>
       </div>
-      <div class="info">
-        <span class="player"><i></i>あなた <b id="floor"></b></span>
-        <span class="goal"
-          ><svg><use href="#flag" /></svg>ゴール <b id="target"></b
-        ></span>
-      </div>
+      <div id="map" role="img"></div>
       <div class="controls">
         <button id="undo" class="utility">
           <svg><use href="#back" /></svg>一手戻す
@@ -100,10 +90,6 @@
           <svg><use href="#view" /></svg>視点リセット
         </button>
       </div>
-      <footer>
-        <svg><use href="#orbit" /></svg>ドラッグで回転
-        <span></span> 矢印で旗を目指そう
-      </footer>
     </main>
     <dialog id="panel" aria-labelledby="heading">
       <button id="close" aria-label="閉じる">×</button>
@@ -112,7 +98,7 @@
       <section id="guide" hidden>
         <p>白いロボットを動かし、黄色い旗があるマスに止まるとクリアです。</p>
         <p>
-          キューブをドラッグして見回せます。手前の壁は透けて、旗とロボットが見えます。
+          キューブをドラッグして見回せます。壁の奥に隠れたら、マップの水色の点（現在地）と黄色い旗を確認してください。視点を回してもマップの向きは固定です。各段は左から順に、下→上、手前→奥、左→右を表します。
         </p>
         <p>
           ↑
