@@ -3,7 +3,10 @@ import { readFileSync, writeFileSync } from "node:fs";
 
 const read = (file) => readFileSync(file, "utf8");
 const html = read("dist/index.html")
-  .replace(/<link rel="icon"[^>]+>/, "")
+  .replace(
+    /<link rel="icon"[^>]+>/,
+    () => `<link rel="icon" href="data:image/svg+xml,${encodeURIComponent(read("favicon.svg"))}">`,
+  )
   .replace(
     /<link rel="stylesheet"[^>]*href="([^"]+)"[^>]*>/,
     (_, path) => "<style>" + read("dist/" + path) + "</style>",
