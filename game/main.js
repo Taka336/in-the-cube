@@ -26,31 +26,25 @@ try {
 function updateMap() {
   const map = $("#map");
   const n = game.stage.grid.length;
-  const coordinates = ([x, y, z]) => [y, n - 1 - z, x];
-  const here = coordinates(game.position);
-  const goal = coordinates(game.stage.goal);
-  const axes = ["高さ", "奥行", "左右"];
-  map.style.gridTemplateColumns = `auto repeat(${n}, 1fr)`;
+  const [x, y, z] = game.position;
+  const gaps = [y, n - 1 - z, x];
+  map.style.setProperty("--size", n);
+  map.setAttribute("aria-label", `現在地 ${x + 1}, ${y + 1}, ${z + 1}`);
   map.replaceChildren();
-  const descriptions = axes.map((axis, i) => {
-    const label = document.createElement("span");
-    label.textContent = axis;
-    map.append(label);
-    for (let j = 0; j < n; j++) {
-      const cell = document.createElement("div");
-      if (j === here[i]) cell.classList.add("here");
-      if (j === goal[i]) cell.innerHTML = '<svg><use href="#flag" /></svg>';
-      map.append(cell);
+  for (const gap of gaps) {
+    for (let i = 0; i < n; i++) {
+      const block = document.createElement("div");
+      if (i === gap) block.className = "gap";
+      if (i === gap - 1) block.className = "before-gap";
+      if (i === gap + 1) block.className = "after-gap";
+      map.append(block);
     }
-    return `${axis}は現在地${here[i] + 1}、旗${goal[i] + 1}`;
-  });
-  map.setAttribute("aria-label", descriptions.join("。"));
+  }
 }
 
 function update() {
   $("#number").textContent = digits(game.index + 1);
   $("#count").textContent = digits(game.history.length);
-  $("#undo").disabled = !game.history.length || game.won;
   for (const button of arrows) {
     const dir = directionAt(Number(button.dataset.dir), yaw);
     button.dataset.open = String(
@@ -181,7 +175,6 @@ $("#stages").onclick = menu;
 $("#choose").onclick = menu;
 $("#retry").onclick = $("#again").onclick = () => start(game.index);
 $("#home").onclick = view.home;
-$("#undo").onclick = undo;
 $("#instructions").onclick = guide;
 $("#play").onclick = $("#close").onclick = closePanel;
 panel.oncancel = (e) => {

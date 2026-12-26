@@ -44,7 +44,7 @@ main {
   padding: max(12px, env(safe-area-inset-top)) 18px
     max(16px, env(safe-area-inset-bottom));
   display: grid;
-  grid-template-rows: auto auto minmax(0, 1fr) auto auto;
+  grid-template-rows: auto auto auto minmax(0, 1fr) auto;
   position: relative;
 }
 button {
@@ -179,58 +179,63 @@ canvas:active {
   display: none;
 }
 #map {
+  --unit: clamp(22px, 4dvh, 36px);
   display: grid;
-  align-items: center;
   justify-self: center;
-  width: 196px;
-  gap: 3px;
-  font-size: 11px;
-  color: #bdcbea;
-}
-#map span {
-  margin-right: 5px;
+  grid-template-columns: repeat(var(--size), var(--unit));
+  grid-auto-rows: calc(var(--unit) / 2);
+  margin-top: 10px;
+  perspective: calc(12 * var(--unit));
+  perspective-origin: 50% 240%;
 }
 #map div {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  height: 17px;
-  border-radius: 4px;
-  background: linear-gradient(#314877, #1c2c51);
-  box-shadow: inset 0 1px #abcaff44;
+  background: #8080ff;
+  transform-style: preserve-3d;
 }
-#map .here::before {
+#map .gap {
+  visibility: hidden;
+}
+#map div::before,
+#map div::after {
   content: "";
-  width: 8px;
-  height: 8px;
-  border-radius: 50%;
-  background: var(--cyan);
-  box-shadow: 0 0 7px #44ffea99;
+  position: absolute;
+  backface-visibility: hidden;
 }
-#map svg {
-  width: 14px;
-  height: 14px;
-  color: var(--gold);
+#map div::before {
+  top: 100%;
+  width: 100%;
+  height: 200%;
+  transform-origin: top;
+  transform: rotateX(-90deg);
+  background: #800080;
+}
+#map div::after {
+  content: none;
+  inset: 0;
+}
+#map .after-gap::after {
+  content: "";
+  transform-origin: left center;
+  transform: rotateY(90deg) rotateX(180deg);
+  background: #008080;
+}
+#map .before-gap::after {
+  content: "";
+  transform-origin: right center;
+  transform: rotateY(-90deg) rotateX(180deg);
+  background: #ff8080;
+}
+#home {
+  position: absolute;
+  bottom: 0;
+  right: 0;
+  color: #c5d5f4;
+  background: none;
+  border: none;
 }
 .controls {
   justify-content: center;
-  gap: clamp(6px, 4vw, 44px);
   margin: clamp(10px, 2.6dvh, 26px) auto;
-}
-.utility {
-  flex-direction: column;
-  font-size: 11px;
-  font-weight: 500;
-  gap: 7px;
-  background: none;
-  border: none;
-  width: 78px;
-  padding: 0;
-  color: #c5d5f4;
-}
-.utility svg {
-  height: 25px;
-  width: 25px;
 }
 #pad {
   display: grid;
@@ -332,12 +337,6 @@ section .primary:hover:not(:disabled) {
   :root {
     --button: clamp(44px, 14vw, 58px);
   }
-  .controls {
-    gap: 6px;
-  }
-  .utility {
-    width: 68px;
-  }
   main {
     padding-inline: 10px;
   }
@@ -381,20 +380,7 @@ section .primary:hover:not(:disabled) {
     align-self: center;
   }
   .controls {
-    gap: 0;
-    flex-wrap: wrap;
     margin: auto;
-  }
-  #pad {
-    order: -1;
-    margin-inline: 50px;
-  }
-  .utility {
-    flex-direction: row;
-    width: 120px;
-  }
-  .utility svg {
-    width: 17px;
   }
 }
 [hidden] {
